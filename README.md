@@ -1,61 +1,52 @@
-# Optional Research Challenge 02: Student Release
+# FA-AMORL: Future-Aware Adaptive Multi-Objective Reinforcement Learning for Complete-Action DAG Workflow Scheduling in Fog-Cloud Systems
 
-**Course:** Distributed Systems | **Language:** English | **Status:** Optional, advanced research
+**Author:** Soheil Jafari (Department of Computer Science, University of Guilan)  
+**Paper:** [`paper/FA_AMORL_manuscript.pdf`](paper/FA_AMORL_manuscript.pdf)
 
-Start with `Research_Challenge_02_EN.pdf`. The research challenge requires a new event-driven, reinforcement-learning-controlled, future-aware and state-adaptive multi-objective DAG workflow scheduler. The learned RL policy must make the FINAL task-VM decision.
+---
 
-## Contents
+## Overview
 
-| Path | Contents |
-|---|---|
-| `Research_Challenge_02_EN.pdf` | Formal assignment, deliverables, excellence thresholds |
-| `Research_Challenge_02_EN.docx` | Editable English assignment |
-| `paper/DAQ-TORL_paper.pdf` | Published paper provided by the instructor |
-| `data/*.json` | Exactly 33 original workflow instances (30 synthetic, 3 Pegasus-derived) |
-| `deadlines/*.csv` | 33 fixed calibrated per-task deadline vectors |
-| `benchmark/core.py` | Public policy-free event-driven simulator, evaluator and clone API |
-| `benchmark/replay.py` | Independent deterministic replay validator |
-| `benchmark/batch_validate.py` | Validates 45 student-supplied schedules over all 33 instances |
-| `tests/test_environment.py` | Tests for benchmark mechanics only |
-| `DATASET_MANIFEST.csv` | Source dataset hashes and counts |
-| `BENCHMARK_PROTOCOL.md` | Data semantics, exact formulas and critical fairness rules |
-| `smoke_test.py` | Environment exercise; no agent or trained baseline |
+**FA-AMORL** is an event-driven, multi-objective Deep Reinforcement Learning (DRL) scheduler for Directed Acyclic Graph (DAG) workflows over heterogeneous fog-cloud environments. Unlike prior graph-aware RL schedulers (such as DAQ-TORL) that rely on deterministic pre-RL candidate pruning and static objective weights, FA-AMORL preserves **complete Cartesian action coverage** $\mathcal{A}(t) = \mathcal{R}(t) \times \mathcal{V}_{\text{free}}(t)$ and delegates final scheduling authority strictly to a learned multi-head Dueling Double-DQN policy.
 
-**There are NO provided RL agents, trained weights, decision heuristics, final schedules or DAQ-TORL reference code in this student package.**
+### Key Architectural Contributions
+1. **Complete Cartesian Pair-Level Evaluation:** Encodes every physically feasible `(task, VM)` pair into a 40-dimensional feature vector enriched with relative cross-pair context $(x_{ij,t} - \bar{x}_t)$ without pre-RL filtering or capping.
+2. **Action-Conditioned Future Forecaster ($F_\phi$):** Predicts four downstream structural and SLA consequences (critical-path impact, successor release delay, post-rollout VM contention, and tail SLA risk), calibrated during training via bounded lookahead rollouts (`env.fork()`).
+3. **State-Adaptive Multi-Objective Preferences ($G_\psi$):** Dynamically adjusts objective priority weights $w(t) = [w_M(t), w_E(t), w_C(t), w_L(t)]^\top$ in response to live system stress and deadline pressure.
+4. **Pure RL Decision Authority:** At inference ($\epsilon = 0$), actions are selected purely via $\arg\max_{a \in \mathcal{A}(t)} Q_\theta(s, a; w(t))$ with zero post-RL heuristic overrides.
 
-## Quick start
+---
 
-Python 3.10+ required. The supplied simulator itself needs **standard-library Python only**. RL training may use PyTorch, NumPy and other packages selected by the student.
+## Experimental Highlights
 
-```bash
-python -m unittest discover -s tests -v
-python smoke_test.py
-```
+Evaluated across **30 independent synthetic DAGs** (S1–S3: 500 to 1,000 tasks) and **three 1,000-task Pegasus scientific workflows** (`CyberShake`, `Inspiral`, `Montage`) totaling 45 externally validated schedules:
+* **SLA Tardiness Reduction:** Reduces mean task-level soft deadline tardiness by **90.8%–99.6%** across all six workflow groups compared to DAQ-TORL.
+* **Statistical Significance:** Achieves statistically significant paired improvements on the 30 synthetic DAGs in SLA tardiness ($+94.46\%$, $p_{\text{Holm}} = 7.45 \times 10^{-9}$), makespan ($+1.84\%$, $p_{\text{Holm}} = 7.05 \times 10^{-6}$), and total energy ($+1.37\%$, $p_{\text{Holm}} = 7.05 \times 10^{-6}$).
 
-API example (not a scheduler):
+<p align="center">
+  <img src="figures/fig1_group_comparison.png" width="48%" alt="Group Comparison" />
+  <img src="figures/fig2_sla_tardiness_log.png" width="48%" alt="SLA Tardiness Comparison" />
+</p>
 
-```python
-from benchmark import Workflow, EventDrivenEnv
-w = Workflow('data/s1_big_tasks500_vms5_ccr1p0_rep1.json',
-             'deadlines/s1_big_tasks500_vms5_ccr1p0_rep1.csv')
-env = EventDrivenEnv(w)
-state = env.observe()
-all_feasible_pairs = state['candidates']
-# The student's learned RL policy must score or assign probability to every pair.
-# Use env.fork() only to evaluate hypothetical futures without mutating env.
-# The policy must choose the final pair; no heuristic may override its selection.
-```
+---
 
-At the end of an actual completed RL-generated episode, use `env.write_schedule('submission/schedules/<instance_stem>__seed<seed>.csv')`. Verify all final schedules with:
+## Repository Structure
 
-```bash
-python -m benchmark.batch_validate --schedules submission/schedules --output submission/validated_metrics.csv
-```
-
-Exactly 45 files are required: one for each of 30 synthetic DAGs and five seeded schedules for each of three Pegasus-derived topologies. Name each `<instance_stem>__seed<seed>.csv`. Synthetic repeat k uses `42 + 1000 × (k-1)`; Pegasus uses seeds `42,1042,2042,3042,4042`. The replay checks physical constraints and recomputes metrics independently.
-
-## Scientific validity
-
-The official published article reports **group-level aggregates**, not individual baseline outcomes per DAG and seed. The provided deadlines were independently matched to the author-supplied v1.1 reference deadline generator with maximum absolute difference below 6e-10 seconds. However, **full 45-run numeric reproduction of the paper's DAQ-TORL results has not been certified**. A claim of statistically significant paired superiority cannot be finalized without the instructor's per-instance, same-evaluator baseline results. Do not present the paper's aggregates as individual baselines.
-
-Review `BENCHMARK_PROTOCOL.md` carefully. `deadline_ms` in input JSON is NOT the fixed benchmark task due date. The additional `priority` attribute is not an optimal-action label.
+```text
+FA-AMORL/
+├── src/                      # FA-AMORL implementation (agent, forecaster, preference net, features)
+│   ├── agent.py              # Multi-head Dueling Double-DQN & training loop
+│   ├── model.py              # Neural architectures (Q-heads, Forecaster F_phi, Preference G_psi)
+│   ├── features.py           # 40D Cartesian state-pair & cross-pair context encoder
+│   ├── run_experiments.py    # Full benchmark & ablation runner
+│   ├── infer.py              # Deterministic (epsilon=0) policy inference
+│   └── analyze_and_plot.py   # Statistical tests (Wilcoxon/Holm/Bootstrap) & figure generation
+├── benchmark/                # Event-driven fog-cloud simulator, replay & batch validators
+├── data/                     # 33 workflow DAG instances (30 synthetic + 3 Pegasus topologies)
+├── deadlines/                # Calibrated ex-ante soft task deadline vectors
+├── submission/               # Validated schedules (45 CSVs), audit logs, and metrics
+├── results/                  # Aggregated LaTeX/Markdown/JSON tables reported in the paper
+├── figures/                  # Publication-ready figures
+├── paper/                    # Manuscript LaTeX source and compiled PDF
+├── requirements.txt          # Python dependencies
+└── REPRODUCIBILITY.md        # Detailed step-by-step reproduction instructions
