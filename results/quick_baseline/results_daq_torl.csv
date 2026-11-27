@@ -1,0 +1,2 @@
+method,instance,group,seed,filename,makespan_s,energy_j,cost_cents,sla_tardiness_s,assignments,train_time_s,infer_time_s,grad_steps,env_steps,fork_calls,fork_steps,mean_decision_ms
+daq_torl,CyberShake_1000,CyberShake,42,CyberShake_1000__seed42.csv,551.4342556381845,655192.8804712957,6937.368199132576,123206.13494200555,1000,333.537677068,6.2852937790003125,9969,20000,0,0,6.2852937790003125

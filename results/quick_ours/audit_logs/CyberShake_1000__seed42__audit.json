@@ -1,0 +1,1186 @@
+{
+  "instance": "CyberShake_1000",
+  "group": "CyberShake",
+  "seed": 42,
+  "budget": {
+    "episodes": 20,
+    "env_steps": 20000,
+    "fork_calls": 580,
+    "fork_steps": 1740,
+    "grad_steps": 2499,
+    "train_time_s": 265.68538806999914,
+    "infer_time_s": 4.536516570999083
+  },
+  "sample_decisions": [
+    {
+      "decision_order": 1,
+      "time_s": 0.0,
+      "feasible_pairs": 28,
+      "evaluated_pairs": 28,
+      "action_mask_applied": false,
+      "selected_task": "ID00472",
+      "selected_vm": "VM_C2",
+      "selected_q": 5.060381889343262,
+      "mean_q": 4.604316711425781,
+      "weights": [
+        0.24377073347568512,
+        0.23624171316623688,
+        0.23327235877513885,
+        0.2867151200771332
+      ],
+      "selected_future_pred": [
+        0.1476234793663025,
+        0.03733127936720848,
+        0.2728457450866699,
+        0.051819346845149994
+      ]
+    },
+    {
+      "decision_order": 2,
+      "time_s": 0.0,
+      "feasible_pairs": 18,
+      "evaluated_pairs": 18,
+      "action_mask_applied": false,
+      "selected_task": "ID00002",
+      "selected_vm": "VM_C1",
+      "selected_q": 4.584904670715332,
+      "mean_q": 4.045894145965576,
+      "weights": [
+        0.24727660417556763,
+        0.23972465097904205,
+        0.23646822571754456,
+        0.27653053402900696
+      ],
+      "selected_future_pred": [
+        0.1416393369436264,
+        -0.00115257129073143,
+        0.29259881377220154,
+        0.0882108137011528
+      ]
+    },
+    {
+      "decision_order": 3,
+      "time_s": 0.0,
+      "feasible_pairs": 10,
+      "evaluated_pairs": 10,
+      "action_mask_applied": false,
+      "selected_task": "ID00221",
+      "selected_vm": "VM_F1",
+      "selected_q": 4.295372009277344,
+      "mean_q": 4.196318626403809,
+      "weights": [
+        0.2541213631629944,
+        0.2464655190706253,
+        0.24262447655200958,
+        0.2567886412143707
+      ],
+      "selected_future_pred": [
+        0.14661967754364014,
+        -0.005874056369066238,
+        0.39238446950912476,
+        0.07301714271306992
+      ]
+    },
+    {
+      "decision_order": 4,
+      "time_s": 0.0,
+      "feasible_pairs": 4,
+      "evaluated_pairs": 4,
+      "action_mask_applied": false,
+      "selected_task": "ID00735",
+      "selected_vm": "VM_F3",
+      "selected_q": 3.8158483505249023,
+      "mean_q": 3.7503154277801514,
+      "weights": [
+        0.25620922446250916,
+        0.24881334602832794,
+        0.24490132927894592,
+        0.2500761151313782
+      ],
+      "selected_future_pred": [
+        0.20375105738639832,
+        0.03834736719727516,
+        0.34910744428634644,
+        0.13922497630119324
+      ]
+    },
+    {
+      "decision_order": 5,
+      "time_s": 8.511195302740377,
+      "feasible_pairs": 436,
+      "evaluated_pairs": 436,
+      "action_mask_applied": false,
+      "selected_task": "ID00165",
+      "selected_vm": "VM_C1",
+      "selected_q": 4.1862897872924805,
+      "mean_q": 1.5551961660385132,
+      "weights": [
+        0.25224611163139343,
+        0.24490146338939667,
+        0.2412838488817215,
+        0.26156848669052124
+      ],
+      "selected_future_pred": [
+        0.19902747869491577,
+        0.38039612770080566,
+        -0.05225938558578491,
+        -0.030666213482618332
+      ]
+    },
+    {
+      "decision_order": 6,
+      "time_s": 8.511195302740377,
+      "feasible_pairs": 324,
+      "evaluated_pairs": 324,
+      "action_mask_applied": false,
+      "selected_task": "ID00171",
+      "selected_vm": "VM_F2",
+      "selected_q": 4.593748569488525,
+      "mean_q": 2.169253349304199,
+      "weights": [
+        0.2544822692871094,
+        0.2471519410610199,
+        0.2433089017868042,
+        0.2550569474697113
+      ],
+      "selected_future_pred": [
+        0.35682764649391174,
+        0.46747466921806335,
+        0.1543649137020111,
+        0.221320241689682
+      ]
+    },
+    {
+      "decision_order": 7,
+      "time_s": 8.511195302740377,
+      "feasible_pairs": 214,
+      "evaluated_pairs": 214,
+      "action_mask_applied": false,
+      "selected_task": "ID00207",
+      "selected_vm": "VM_F4",
+      "selected_q": 3.936554431915283,
+      "mean_q": 1.5772172212600708,
+      "weights": [
+        0.2567170560359955,
+        0.24952121078968048,
+        0.24557919800281525,
+        0.24818255007266998
+      ],
+      "selected_future_pred": [
+        0.3989105820655823,
+        0.3897687792778015,
+        0.23370835185050964,
+        0.2740601599216461
+      ]
+    },
+    {
+      "decision_order": 8,
+      "time_s": 8.511195302740377,
+      "feasible_pairs": 106,
+      "evaluated_pairs": 106,
+      "action_mask_applied": false,
+      "selected_task": "ID00191",
+      "selected_vm": "VM_F5",
+      "selected_q": 3.3541669845581055,
+      "mean_q": 1.1643106937408447,
+      "weights": [
+        0.2589327394962311,
+        0.2518143355846405,
+        0.24770250916481018,
+        0.24155034124851227
+      ],
+      "selected_future_pred": [
+        0.43748369812965393,
+        0.40836969017982483,
+        0.25192517042160034,
+        0.2862175405025482
+      ]
+    },
+    {
+      "decision_order": 9,
+      "time_s": 9.977598615392948,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00511",
+      "selected_vm": "VM_C2",
+      "selected_q": 0.2691771984100342,
+      "mean_q": 0.14294050633907318,
+      "weights": [
+        0.2568329870700836,
+        0.24977025389671326,
+        0.24586273729801178,
+        0.24753396213054657
+      ],
+      "selected_future_pred": [
+        0.16854993999004364,
+        -0.4230782091617584,
+        0.2987207770347595,
+        -0.05878765881061554
+      ]
+    },
+    {
+      "decision_order": 10,
+      "time_s": 10.438339372801108,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00567",
+      "selected_vm": "VM_C1",
+      "selected_q": 0.31366777420043945,
+      "mean_q": 0.16382963955402374,
+      "weights": [
+        0.2567271888256073,
+        0.2497491091489792,
+        0.24586735665798187,
+        0.24765634536743164
+      ],
+      "selected_future_pred": [
+        0.45967236161231995,
+        0.12253980338573456,
+        0.33720025420188904,
+        0.2173765003681183
+      ]
+    },
+    {
+      "decision_order": 11,
+      "time_s": 16.035160120685212,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00673",
+      "selected_vm": "VM_C2",
+      "selected_q": 0.3293795585632324,
+      "mean_q": 0.2057792991399765,
+      "weights": [
+        0.25592419505119324,
+        0.24899637699127197,
+        0.24519099295139313,
+        0.24988843500614166
+      ],
+      "selected_future_pred": [
+        0.48641645908355713,
+        0.08402377367019653,
+        0.3582395017147064,
+        0.18584400415420532
+      ]
+    },
+    {
+      "decision_order": 12,
+      "time_s": 18.08230096472876,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00589",
+      "selected_vm": "VM_C2",
+      "selected_q": 0.3860844373703003,
+      "mean_q": 0.26763927936553955,
+      "weights": [
+        0.25527170300483704,
+        0.24835366010665894,
+        0.24460604786872864,
+        0.2517685890197754
+      ],
+      "selected_future_pred": [
+        0.4869667887687683,
+        0.08111941814422607,
+        0.3604845702648163,
+        0.18578869104385376
+      ]
+    },
+    {
+      "decision_order": 13,
+      "time_s": 19.689634852392942,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00061",
+      "selected_vm": "VM_C1",
+      "selected_q": 0.5691603422164917,
+      "mean_q": 0.442501962184906,
+      "weights": [
+        0.25422388315200806,
+        0.24726824462413788,
+        0.243607297539711,
+        0.2549005448818207
+      ],
+      "selected_future_pred": [
+        0.08596734702587128,
+        -0.4701054096221924,
+        0.32192689180374146,
+        -0.08573669195175171
+      ]
+    },
+    {
+      "decision_order": 14,
+      "time_s": 20.1573954843851,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00483",
+      "selected_vm": "VM_C2",
+      "selected_q": 0.5237637758255005,
+      "mean_q": 0.4062504768371582,
+      "weights": [
+        0.2538430988788605,
+        0.24694596230983734,
+        0.243336483836174,
+        0.2558743953704834
+      ],
+      "selected_future_pred": [
+        0.48796746134757996,
+        0.07804608345031738,
+        0.36564427614212036,
+        0.1867741346359253
+      ]
+    },
+    {
+      "decision_order": 15,
+      "time_s": 22.257648312092954,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00701",
+      "selected_vm": "VM_C2",
+      "selected_q": 0.6112375259399414,
+      "mean_q": 0.4585239589214325,
+      "weights": [
+        0.2532941997051239,
+        0.24641123414039612,
+        0.2428499013185501,
+        0.25744473934173584
+      ],
+      "selected_future_pred": [
+        0.49003249406814575,
+        0.07870709896087646,
+        0.37721487879753113,
+        0.19711345434188843
+      ]
+    },
+    {
+      "decision_order": 16,
+      "time_s": 24.395172707284534,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00519",
+      "selected_vm": "VM_C2",
+      "selected_q": 0.69649338722229,
+      "mean_q": 0.542364239692688,
+      "weights": [
+        0.2524510324001312,
+        0.24556832015514374,
+        0.24207822978496552,
+        0.2599024474620819
+      ],
+      "selected_future_pred": [
+        0.4903505742549896,
+        0.07555128633975983,
+        0.3820406198501587,
+        0.19918140769004822
+      ]
+    },
+    {
+      "decision_order": 17,
+      "time_s": 25.251312549463535,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00093",
+      "selected_vm": "VM_C1",
+      "selected_q": 0.7639038562774658,
+      "mean_q": 0.6040605902671814,
+      "weights": [
+        0.2523515820503235,
+        0.24549825489521027,
+        0.2420216202735901,
+        0.26012855768203735
+      ],
+      "selected_future_pred": [
+        0.4221756160259247,
+        0.08049103617668152,
+        0.368104487657547,
+        0.19812077283859253
+      ]
+    },
+    {
+      "decision_order": 18,
+      "time_s": 26.579286561830767,
+      "feasible_pairs": 236,
+      "evaluated_pairs": 236,
+      "action_mask_applied": false,
+      "selected_task": "ID00029",
+      "selected_vm": "VM_C2",
+      "selected_q": 0.7664387226104736,
+      "mean_q": 0.6122660040855408,
+      "weights": [
+        0.2516556978225708,
+        0.24479804933071136,
+        0.24138236045837402,
+        0.2621639370918274
+      ],
+      "selected_future_pred": [
+        0.4912804663181305,
+        0.07284140586853027,
+        0.3844480514526367,
+        0.19875946640968323
+      ]
+    },
+    {
+      "decision_order": 19,
+      "time_s": 27.15739000437675,
+      "feasible_pairs": 367,
+      "evaluated_pairs": 367,
+      "action_mask_applied": false,
+      "selected_task": "ID00043",
+      "selected_vm": "VM_F3",
+      "selected_q": 4.036456108093262,
+      "mean_q": 1.5918275117874146,
+      "weights": [
+        0.24953754246234894,
+        0.24263614416122437,
+        0.23933373391628265,
+        0.26849257946014404
+      ],
+      "selected_future_pred": [
+        0.4098445475101471,
+        0.2814452648162842,
+        0.3024356961250305,
+        0.2954264283180237
+      ]
+    },
+    {
+      "decision_order": 20,
+      "time_s": 27.26944872260954,
+      "feasible_pairs": 367,
+      "evaluated_pairs": 367,
+      "action_mask_applied": false,
+      "selected_task": "ID00908",
+      "selected_vm": "VM_C1",
+      "selected_q": 3.5213189125061035,
+      "mean_q": 1.1481246948242188,
+      "weights": [
+        0.24911275506019592,
+        0.24222780764102936,
+        0.23898617923259735,
+        0.269673228263855
+      ],
+      "selected_future_pred": [
+        0.4853228032588959,
+        0.3130902349948883,
+        0.3597889840602875,
+        0.3467029333114624
+      ]
+    },
+    {
+      "decision_order": 21,
+      "time_s": 28.79880840548654,
+      "feasible_pairs": 367,
+      "evaluated_pairs": 367,
+      "action_mask_applied": false,
+      "selected_task": "ID00800",
+      "selected_vm": "VM_C2",
+      "selected_q": 3.2111639976501465,
+      "mean_q": 1.0750514268875122,
+      "weights": [
+        0.24864867329597473,
+        0.24183537065982819,
+        0.2387024164199829,
+        0.270813524723053
+      ],
+      "selected_future_pred": [
+        0.5275219082832336,
+        0.31708860397338867,
+        0.35239896178245544,
+        0.31467288732528687
+      ]
+    },
+    {
+      "decision_order": 22,
+      "time_s": 42.63798353787968,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00649",
+      "selected_vm": "VM_F1",
+      "selected_q": 4.66632080078125,
+      "mean_q": 2.0155038833618164,
+      "weights": [
+        0.2446870058774948,
+        0.23800039291381836,
+        0.23518043756484985,
+        0.28213217854499817
+      ],
+      "selected_future_pred": [
+        0.4408982992172241,
+        0.24601717293262482,
+        0.3644343912601471,
+        0.2854185700416565
+      ]
+    },
+    {
+      "decision_order": 23,
+      "time_s": 68.35042049766692,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00645",
+      "selected_vm": "VM_F3",
+      "selected_q": 7.42925500869751,
+      "mean_q": 4.441188812255859,
+      "weights": [
+        0.23507344722747803,
+        0.22833627462387085,
+        0.22619609534740448,
+        0.3103942275047302
+      ],
+      "selected_future_pred": [
+        0.37725764513015747,
+        0.20349036157131195,
+        0.41720953583717346,
+        0.35184556245803833
+      ]
+    },
+    {
+      "decision_order": 24,
+      "time_s": 68.4966522500134,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00019",
+      "selected_vm": "VM_F2",
+      "selected_q": 9.400283813476562,
+      "mean_q": 6.418699741363525,
+      "weights": [
+        0.22721455991268158,
+        0.22015011310577393,
+        0.21851973235607147,
+        0.334115594625473
+      ],
+      "selected_future_pred": [
+        0.3526500463485718,
+        0.19681216776371002,
+        0.4372422993183136,
+        0.30905482172966003
+      ]
+    },
+    {
+      "decision_order": 25,
+      "time_s": 72.55379279585422,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00575",
+      "selected_vm": "VM_F4",
+      "selected_q": 11.55231761932373,
+      "mean_q": 8.386398315429688,
+      "weights": [
+        0.2183171808719635,
+        0.21100954711437225,
+        0.20992255210876465,
+        0.3607507050037384
+      ],
+      "selected_future_pred": [
+        0.3747539520263672,
+        0.20144902169704437,
+        0.4590049088001251,
+        0.3411053717136383
+      ]
+    },
+    {
+      "decision_order": 26,
+      "time_s": 73.82439688058687,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00487",
+      "selected_vm": "VM_F3",
+      "selected_q": 12.830747604370117,
+      "mean_q": 9.515525817871094,
+      "weights": [
+        0.2107655107975006,
+        0.20326797664165497,
+        0.2026192992925644,
+        0.3833472430706024
+      ],
+      "selected_future_pred": [
+        0.3849436938762665,
+        0.18235670030117035,
+        0.4681178033351898,
+        0.37689071893692017
+      ]
+    },
+    {
+      "decision_order": 27,
+      "time_s": 73.9281676909988,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00523",
+      "selected_vm": "VM_F2",
+      "selected_q": 14.702911376953125,
+      "mean_q": 11.507024765014648,
+      "weights": [
+        0.20380264520645142,
+        0.19614966213703156,
+        0.1958869844675064,
+        0.40416067838668823
+      ],
+      "selected_future_pred": [
+        0.3628770411014557,
+        0.17550908029079437,
+        0.4886579215526581,
+        0.3363785147666931
+      ]
+    },
+    {
+      "decision_order": 28,
+      "time_s": 77.55285664065005,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00653",
+      "selected_vm": "VM_F1",
+      "selected_q": 15.591742515563965,
+      "mean_q": 12.047310829162598,
+      "weights": [
+        0.19715048372745514,
+        0.18942221999168396,
+        0.1895144134759903,
+        0.4239128530025482
+      ],
+      "selected_future_pred": [
+        0.4372129440307617,
+        0.1493145376443863,
+        0.5322389602661133,
+        0.3762005865573883
+      ]
+    },
+    {
+      "decision_order": 29,
+      "time_s": 79.34111294763916,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00585",
+      "selected_vm": "VM_F4",
+      "selected_q": 18.016321182250977,
+      "mean_q": 14.677886962890625,
+      "weights": [
+        0.18954803049564362,
+        0.181718647480011,
+        0.18219558894634247,
+        0.44653764367103577
+      ],
+      "selected_future_pred": [
+        0.38431301712989807,
+        0.17573314905166626,
+        0.5198991298675537,
+        0.37098991870880127
+      ]
+    },
+    {
+      "decision_order": 30,
+      "time_s": 79.68409227445521,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00045",
+      "selected_vm": "VM_F3",
+      "selected_q": 19.187211990356445,
+      "mean_q": 15.823869705200195,
+      "weights": [
+        0.18277102708816528,
+        0.17486535012722015,
+        0.17567293345928192,
+        0.46669065952301025
+      ],
+      "selected_future_pred": [
+        0.3876636326313019,
+        0.16057316958904266,
+        0.523261547088623,
+        0.3985294997692108
+      ]
+    },
+    {
+      "decision_order": 31,
+      "time_s": 79.68412202424024,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00513",
+      "selected_vm": "VM_F2",
+      "selected_q": 20.659711837768555,
+      "mean_q": 17.394912719726562,
+      "weights": [
+        0.17661230266094208,
+        0.16864585876464844,
+        0.16974107921123505,
+        0.48500075936317444
+      ],
+      "selected_future_pred": [
+        0.36690017580986023,
+        0.15161386132240295,
+        0.5466440916061401,
+        0.36030688881874084
+      ]
+    },
+    {
+      "decision_order": 32,
+      "time_s": 81.28087563051244,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00005",
+      "selected_vm": "VM_F5",
+      "selected_q": 22.39470672607422,
+      "mean_q": 19.090503692626953,
+      "weights": [
+        0.16813401877880096,
+        0.16011248528957367,
+        0.16158252954483032,
+        0.5101709365844727
+      ],
+      "selected_future_pred": [
+        0.3687983751296997,
+        0.16939613223075867,
+        0.555722713470459,
+        0.3603004217147827
+      ]
+    },
+    {
+      "decision_order": 33,
+      "time_s": 83.59915728957061,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00159",
+      "selected_vm": "VM_F1",
+      "selected_q": 23.48361587524414,
+      "mean_q": 20.019432067871094,
+      "weights": [
+        0.16218706965446472,
+        0.1541578620672226,
+        0.15588274598121643,
+        0.5277723073959351
+      ],
+      "selected_future_pred": [
+        0.43243658542633057,
+        0.1177050918340683,
+        0.6046079397201538,
+        0.399167001247406
+      ]
+    },
+    {
+      "decision_order": 34,
+      "time_s": 85.5648605468109,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00752",
+      "selected_vm": "VM_F2",
+      "selected_q": 24.740278244018555,
+      "mean_q": 21.32141876220703,
+      "weights": [
+        0.1570310741662979,
+        0.1489962786436081,
+        0.1509321630001068,
+        0.5430405735969543
+      ],
+      "selected_future_pred": [
+        0.3893623650074005,
+        0.1460387408733368,
+        0.592491626739502,
+        0.3981422781944275
+      ]
+    },
+    {
+      "decision_order": 35,
+      "time_s": 85.6338657607007,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00013",
+      "selected_vm": "VM_F3",
+      "selected_q": 25.625850677490234,
+      "mean_q": 22.17060661315918,
+      "weights": [
+        0.1522647589445114,
+        0.14421279728412628,
+        0.14633521437644958,
+        0.5571872591972351
+      ],
+      "selected_future_pred": [
+        0.394807904958725,
+        0.12797674536705017,
+        0.6017754673957825,
+        0.4331895112991333
+      ]
+    },
+    {
+      "decision_order": 36,
+      "time_s": 86.46100901539559,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00049",
+      "selected_vm": "VM_F4",
+      "selected_q": 26.64052391052246,
+      "mean_q": 23.1667537689209,
+      "weights": [
+        0.14746978878974915,
+        0.13941094279289246,
+        0.14171475172042847,
+        0.5714045166969299
+      ],
+      "selected_future_pred": [
+        0.38522037863731384,
+        0.13514617085456848,
+        0.6188552379608154,
+        0.4068913459777832
+      ]
+    },
+    {
+      "decision_order": 37,
+      "time_s": 88.87669162511435,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00055",
+      "selected_vm": "VM_F5",
+      "selected_q": 27.464929580688477,
+      "mean_q": 23.959203720092773,
+      "weights": [
+        0.14313554763793945,
+        0.13508760929107666,
+        0.13755130767822266,
+        0.5842255353927612
+      ],
+      "selected_future_pred": [
+        0.3862830400466919,
+        0.13547833263874054,
+        0.6361621618270874,
+        0.4088064432144165
+      ]
+    },
+    {
+      "decision_order": 38,
+      "time_s": 89.81301740222004,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00479",
+      "selected_vm": "VM_F1",
+      "selected_q": 28.194231033325195,
+      "mean_q": 24.606271743774414,
+      "weights": [
+        0.13929647207260132,
+        0.1312515139579773,
+        0.1338515281677246,
+        0.5956004858016968
+      ],
+      "selected_future_pred": [
+        0.4407021701335907,
+        0.0875808596611023,
+        0.6763873100280762,
+        0.4383479356765747
+      ]
+    },
+    {
+      "decision_order": 39,
+      "time_s": 90.35164681583866,
+      "feasible_pairs": 491,
+      "evaluated_pairs": 491,
+      "action_mask_applied": false,
+      "selected_task": "ID00166",
+      "selected_vm": "VM_C1",
+      "selected_q": 28.545452117919922,
+      "mean_q": 25.19717788696289,
+      "weights": [
+        0.13523034751415253,
+        0.12717926502227783,
+        0.1299145519733429,
+        0.6076758503913879
+      ],
+      "selected_future_pred": [
+        0.46734127402305603,
+        0.24286456406116486,
+        0.6365517377853394,
+        0.43770378828048706
+      ]
+    },
+    {
+      "decision_order": 40,
+      "time_s": 90.46324090452815,
+      "feasible_pairs": 490,
+      "evaluated_pairs": 490,
+      "action_mask_applied": false,
+      "selected_task": "ID00568",
+      "selected_vm": "VM_C1",
+      "selected_q": 29.61155128479004,
+      "mean_q": 26.247446060180664,
+      "weights": [
+        0.13014528155326843,
+        0.12207455188035965,
+        0.12496708333492279,
+        0.6228131055831909
+      ],
+      "selected_future_pred": [
+        0.4615548551082611,
+        0.23370124399662018,
+        0.6520704030990601,
+        0.43742913007736206
+      ]
+    },
+    {
+      "decision_order": 41,
+      "time_s": 90.58084390568553,
+      "feasible_pairs": 489,
+      "evaluated_pairs": 489,
+      "action_mask_applied": false,
+      "selected_task": "ID00192",
+      "selected_vm": "VM_C1",
+      "selected_q": 30.533828735351562,
+      "mean_q": 27.146556854248047,
+      "weights": [
+        0.12567982077598572,
+        0.11759404093027115,
+        0.1206158697605133,
+        0.6361103057861328
+      ],
+      "selected_future_pred": [
+        0.45561903715133667,
+        0.22578664124011993,
+        0.6655936241149902,
+        0.4366276264190674
+      ]
+    },
+    {
+      "decision_order": 42,
+      "time_s": 90.66059307832855,
+      "feasible_pairs": 489,
+      "evaluated_pairs": 489,
+      "action_mask_applied": false,
+      "selected_task": "ID00129",
+      "selected_vm": "VM_F2",
+      "selected_q": 31.25621795654297,
+      "mean_q": 27.716388702392578,
+      "weights": [
+        0.1231413334608078,
+        0.11504597216844559,
+        0.1181383952498436,
+        0.6436743140220642
+      ],
+      "selected_future_pred": [
+        0.3697297275066376,
+        0.07721738517284393,
+        0.7123392820358276,
+        0.4267148971557617
+      ]
+    },
+    {
+      "decision_order": 43,
+      "time_s": 90.69758849077607,
+      "feasible_pairs": 488,
+      "evaluated_pairs": 488,
+      "action_mask_applied": false,
+      "selected_task": "ID00674",
+      "selected_vm": "VM_C1",
+      "selected_q": 31.762252807617188,
+      "mean_q": 28.359827041625977,
+      "weights": [
+        0.11952027678489685,
+        0.11141331493854523,
+        0.11460112780332565,
+        0.6544651985168457
+      ],
+      "selected_future_pred": [
+        0.444489985704422,
+        0.21379081904888153,
+        0.6859958171844482,
+        0.43401098251342773
+      ]
+    },
+    {
+      "decision_order": 44,
+      "time_s": 90.79630633846293,
+      "feasible_pairs": 487,
+      "evaluated_pairs": 487,
+      "action_mask_applied": false,
+      "selected_task": "ID00172",
+      "selected_vm": "VM_C1",
+      "selected_q": 32.38509750366211,
+      "mean_q": 28.970827102661133,
+      "weights": [
+        0.11637212336063385,
+        0.10824654251337051,
+        0.11150861531496048,
+        0.6638727188110352
+      ],
+      "selected_future_pred": [
+        0.4372120797634125,
+        0.20661692321300507,
+        0.6965158581733704,
+        0.43146780133247375
+      ]
+    },
+    {
+      "decision_order": 45,
+      "time_s": 90.89931626648399,
+      "feasible_pairs": 486,
+      "evaluated_pairs": 486,
+      "action_mask_applied": false,
+      "selected_task": "ID00590",
+      "selected_vm": "VM_C1",
+      "selected_q": 32.90657043457031,
+      "mean_q": 29.49890899658203,
+      "weights": [
+        0.11363060772418976,
+        0.10548722743988037,
+        0.10881055891513824,
+        0.6720715761184692
+      ],
+      "selected_future_pred": [
+        0.4296658933162689,
+        0.2027791440486908,
+        0.7035166025161743,
+        0.4272546172142029
+      ]
+    },
+    {
+      "decision_order": 46,
+      "time_s": 90.94910439836084,
+      "feasible_pairs": 485,
+      "evaluated_pairs": 485,
+      "action_mask_applied": false,
+      "selected_task": "ID00208",
+      "selected_vm": "VM_C1",
+      "selected_q": 33.38008117675781,
+      "mean_q": 29.965076446533203,
+      "weights": [
+        0.1111956313252449,
+        0.10303165763616562,
+        0.10640320181846619,
+        0.6793695092201233
+      ],
+      "selected_future_pred": [
+        0.42113885283470154,
+        0.19269683957099915,
+        0.7147298455238342,
+        0.42429599165916443
+      ]
+    },
+    {
+      "decision_order": 47,
+      "time_s": 91.06584898345139,
+      "feasible_pairs": 484,
+      "evaluated_pairs": 484,
+      "action_mask_applied": false,
+      "selected_task": "ID00484",
+      "selected_vm": "VM_C1",
+      "selected_q": 33.773990631103516,
+      "mean_q": 30.370887756347656,
+      "weights": [
+        0.10906560719013214,
+        0.10088217258453369,
+        0.10429377853870392,
+        0.6857584118843079
+      ],
+      "selected_future_pred": [
+        0.4128662645816803,
+        0.18824587762355804,
+        0.7207634449005127,
+        0.41935962438583374
+      ]
+    },
+    {
+      "decision_order": 48,
+      "time_s": 91.15169059013562,
+      "feasible_pairs": 483,
+      "evaluated_pairs": 483,
+      "action_mask_applied": false,
+      "selected_task": "ID00702",
+      "selected_vm": "VM_C1",
+      "selected_q": 34.137550354003906,
+      "mean_q": 30.733478546142578,
+      "weights": [
+        0.10715636610984802,
+        0.0989510715007782,
+        0.1023934930562973,
+        0.6914990544319153
+      ],
+      "selected_future_pred": [
+        0.4044036567211151,
+        0.18119467794895172,
+        0.7283122539520264,
+        0.41518527269363403
+      ]
+    },
+    {
+      "decision_order": 49,
+      "time_s": 91.26585992702563,
+      "feasible_pairs": 482,
+      "evaluated_pairs": 482,
+      "action_mask_applied": false,
+      "selected_task": "ID00520",
+      "selected_vm": "VM_C1",
+      "selected_q": 34.436222076416016,
+      "mean_q": 31.05063247680664,
+      "weights": [
+        0.10548330098390579,
+        0.09725654125213623,
+        0.10072435438632965,
+        0.6965358257293701
+      ],
+      "selected_future_pred": [
+        0.3959995210170746,
+        0.17914102971553802,
+        0.7311598062515259,
+        0.4090161621570587
+      ]
+    },
+    {
+      "decision_order": 50,
+      "time_s": 91.31822330710301,
+      "feasible_pairs": 481,
+      "evaluated_pairs": 481,
+      "action_mask_applied": false,
+      "selected_task": "ID00094",
+      "selected_vm": "VM_C1",
+      "selected_q": 34.72040939331055,
+      "mean_q": 31.337650299072266,
+      "weights": [
+        0.10396751016378403,
+        0.09571794420480728,
+        0.09920468181371689,
+        0.7011098861694336
+      ],
+      "selected_future_pred": [
+        0.3875812590122223,
+        0.17438262701034546,
+        0.7357377409934998,
+        0.4038454294204712
+      ]
+    }
+  ],
+  "weight_trajectory_summary": {
+    "initial_weights": [
+      0.24377073347568512,
+      0.23624171316623688,
+      0.23327235877513885,
+      0.2867151200771332
+    ],
+    "mid_weights": [
+      0.09715966880321503,
+      0.09029295295476913,
+      0.09453287720680237,
+      0.7180144786834717
+    ],
+    "final_weights": [
+      0.11743573099374771,
+      0.11681903153657913,
+      0.12464611977338791,
+      0.6410990953445435
+    ]
+  }
+}

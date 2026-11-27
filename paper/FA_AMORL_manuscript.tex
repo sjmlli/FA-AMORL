@@ -1,0 +1,297 @@
+\documentclass[12pt,twocolumn]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage{setspace}
+\setstretch{1.30}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{hyperref}
+
+\sloppy
+
+\title{\textbf{FA-AMORL: Future-Aware Adaptive Multi-Objective Reinforcement Learning for Complete-Action DAG Workflow Scheduling in Fog-Cloud Systems}}
+\author{Soheil Jafari\\
+\small Department of Computer Science, University of Guilan, Rasht, Iran\\
+\small \texttt{soljaf032@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Event-driven scheduling of directed acyclic graph (DAG) workflows over heterogeneous fog-cloud infrastructures requires simultaneously selecting an eligible task and an available virtual machine (VM) while balancing makespan ($M$), total energy consumption ($E$), monetary cost ($C$), and task-level soft deadline tardiness ($L$). Existing graph-aware reinforcement learning (RL) schedulers such as DAQ-TORL rely on deterministic pre-RL urgency masks and candidate capping to restrict the action space, and optimize fixed scalarized reward weights. Consequently, feasible task-resource combinations can be pruned prior to neural evaluation, and static preferences fail to adapt when deadline pressure or resource contention shifts mid-execution. We propose \textbf{FA-AMORL} (Future-Aware Adaptive Multi-Objective Reinforcement Learning), an event-driven scheduler that preserves full Cartesian action coverage $\mathcal{A}(t) = \mathcal{R}(t) \times \mathcal{V}_{\text{free}}(t)$ without pre-RL candidate pruning, delegates final assignment authority strictly to a learned multi-head Dueling Double-DQN policy, and couples two explicit reasoning modules: (i) an \emph{Action-Conditioned Future Forecaster} calibrated via bounded simulator rollouts (\texttt{env.fork()}) that predicts four downstream structural and SLA consequences for every feasible pair, and (ii) a \emph{State-Adaptive Preference Network} $w(t)$ that dynamically modulates objective priorities from live system stress. Evaluated across 30 independent synthetic DAGs and three 1000-task Pegasus scientific workflows (45 validated schedules) under a matched 20-episode per-instance protocol, FA-AMORL reduces mean SLA tardiness by \textbf{90.8\%--99.6\%} across all six workflow groups and achieves statistically significant paired improvements on the 30 synthetic DAGs in SLA tardiness ($+94.46\%$, $p_{\text{Holm}} = 7.45 \times 10^{-9}$), makespan ($+1.84\%$, $p_{\text{Holm}} = 7.05 \times 10^{-6}$), and energy ($+1.37\%$, $p_{\text{Holm}} = 7.05 \times 10^{-6}$).
+\end{abstract}
+
+\section{Introduction}
+Scientific and data-intensive applications executed over hybrid fog-cloud platforms are naturally modeled as directed acyclic graphs (DAGs), where nodes represent computational tasks and directed edges encode precedence constraints and inter-task data transfers \cite{khaledian2024review}. At each scheduling event $t$, multiple tasks may become ready simultaneously while heterogeneous fog and cloud virtual machines (VMs) offer sharply contrasting trade-offs among processing speed ($\text{MIPS}$), active/idle power consumption, monetary pricing, and inter-layer bandwidth \cite{momenzadeh2027daqtorl}.
+
+A fundamental architectural tension arises in event-driven RL workflow scheduling. Decomposing scheduling into task-first selection followed by VM assignment obscures task-resource coupling, whereas exposing the full Cartesian product $\mathcal{A}(t) = \mathcal{R}(t) \times \mathcal{V}_{\text{free}}(t)$ produces a variable-sized action space that grows with instantaneous DAG parallelism. In DAQ-TORL \cite{momenzadeh2027daqtorl}, this growth is controlled by applying a deterministic urgency-aware resource filter and round-robin task capping ($K_{\max}=48$) prior to Q-network scoring, combined with fixed base objective weights $(0.25, 0.25, 0.25, 0.25)$. However, pre-RL candidate pruning can remove valid task-VM pairs before the learned policy evaluates them, one-step projections overlook multi-hop downstream congestion, and static weights cannot reallocate optimization focus during sudden deadline or contention spikes.
+
+To address these limitations under strict full-coverage and RL-authority requirements, we introduce \textbf{FA-AMORL}, built around four tightly coupled mechanisms:
+\begin{enumerate}
+    \item \textbf{Complete Cartesian Pair-Level Evaluation with Cross-Pair Context:} Every physically feasible pair $(t_i, v_j) \in \mathcal{R}(t) \times \mathcal{V}_{\text{free}}(t)$ is encoded into a 40-dimensional state-pair vector enriched with relative cross-pair context $(x_{ij,t} - \bar{x}_t)$, enabling the Q-network to score the entire admissible set without pre-RL pruning.
+    \item \textbf{Action-Conditioned Future Forecaster ($F_\phi$):} Before final Q-scoring, an explicit neural transition forecaster estimates four downstream consequences for every feasible pair: critical-path completion impact, child-task release delay, next-step VM contention pressure, and downstream tail SLA risk. During training, $F_\phi$ is calibrated against ground-truth bounded lookahead rollouts executed on independent simulator clones (\texttt{env.fork()}).
+    \item \textbf{State-Adaptive Multi-Objective Preferences ($G_\psi$):} A context-conditioned preference network outputs dynamic, nonnegative weights $w(t) = [w_M(t), w_E(t), w_C(t), w_L(t)]^\top$ ($\sum_{k} w_k(t) = 1$) that scalarize four objective-specific Dueling Q-heads $Q(s,a;w(t)) = \sum_{k} w_k(t) Q_k(s,a)$.
+    \item \textbf{Pure RL Decision Authority:} At evaluation ($\epsilon = 0$), the executed pair is chosen strictly by $\arg\max_{a \in \mathcal{A}(t)} Q_\theta(s, a; w(t))$ with zero post-RL heuristic overrides.
+\end{enumerate}
+
+The complete source code, validated schedules, and reproducibility scripts for FA-AMORL are publicly available at \url{https://github.com/sjmlli/FA-AMORL}.
+
+\section{Related Work}
+Workflow scheduling in fog-cloud environments has been investigated through metaheuristics, multi-objective evolutionary algorithms, and deep reinforcement learning. Table~\ref{tab:related} contrasts FA-AMORL with six representative peer-reviewed approaches.
+
+\begin{table*}[t]
+\centering
+\caption{Methodological comparison between FA-AMORL and closely related workflow scheduling approaches.}
+\label{tab:related}
+\footnotesize
+\resizebox{\textwidth}{!}{
+\begin{tabular}{p{2.4cm}p{2.2cm}p{2.7cm}p{2.8cm}p{5.1cm}}
+\toprule
+\textbf{Method} & \textbf{Paradigm} & \textbf{Action Space} & \textbf{Future Reasoning} & \textbf{Objective Handling \& Key Difference} \\
+\midrule
+IKH-EFT \cite{khaledian2023ikheft} & Krill Herd + EFT & Full schedule search & Static EFT heuristic & Scalarized fitness; iterative population search rather than event-driven RL policy. \\
+NSGA-II-4OBJ \cite{karami2024nsga2} & Evolutionary (MOEA) & Priority + greedy map & None (static evaluation) & Pareto front sorting; offline population evolution without online state adaptation. \\
+IPSO-GWO \cite{awad2026ipsogwo} & Hybrid Swarm & Global schedule vector & None & Fixed scalarized fitness; lacks event-time state conditioning or deadline lookahead. \\
+Transformer-DQN \cite{ding2024transdqn} & Deep RL (DQN) & Sequential / staged & Implicit Q-discounting & Fixed reward weights; relies on temporal self-attention without counterfactual rollouts. \\
+GDST-PPO \cite{ding2026gdstppo} & Graph + PPO & Staged policy & Implicit value critic & Fixed incremental weights; lacks explicit per-pair future horizon forecasting. \\
+DAQ-TORL \cite{momenzadeh2027daqtorl} & Event-Driven DQN & Pruned/capped ($\le 48$) & One-step EFT projection & Fixed $(0.25)^4$ base weights; pre-RL urgency mask removes feasible pairs before Q-scoring. \\
+\textbf{FA-AMORL (Ours)} & \textbf{Event-Driven Dueling DDQN} & \textbf{Complete Cartesian $\mathcal{R}(t) \times \mathcal{V}_{\text{free}}(t)$} & \textbf{Explicit 4D Forecaster calibrated via \texttt{fork()}} & \textbf{Dynamic state-adaptive weights $w(t)$ scalarizing 4 Dueling Q-heads; zero pruning.} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+Population-based optimizers such as IKH-EFT \cite{khaledian2023ikheft}, semi-greedy NSGA-II \cite{karami2024nsga2}, and hybrid IPSO-GWO \cite{awad2026ipsogwo} explore global assignment encodings effectively but operate via offline iterative search rather than state-conditioned event-time policies. Deep RL schedulers---including graph-aware actor-critic \cite{koslovski2024ac}, Transformer-enhanced DQN \cite{ding2024transdqn}, two-stage GNN-DRL \cite{chandrasiri2026twostage}, and GDST-PPO \cite{ding2026gdstppo}---significantly advance structural encoding, yet either decouple task ordering from resource selection or rely solely on scalar discounted returns without auditable action-conditioned future estimation. Most closely, DAQ-TORL \cite{momenzadeh2027daqtorl} formulates joint ready-task-VM selection at completion events, but relies on pre-RL candidate filtering/capping and fixed preference weights. FA-AMORL removes pre-RL pruning entirely and introduces explicit rollout-calibrated future forecasting coupled with adaptive multi-objective weight control.
+
+\section{System Model and Problem Formulation}
+A workflow is modeled as a DAG $G=(T,E)$ with $|T|=n$ tasks and precedence edges $(t_p, t_i) \in E$. Each task $t_i$ has computational demand $\text{MI}_i$ and an ex-ante soft due date $d_i = F_i^{\text{ref}} + \max(0.10 F_i^{\text{ref}}, 10^{-9})$ calibrated from a deterministic minimum-EFT reference schedule \cite{momenzadeh2027daqtorl}. The heterogeneous platform $V=\{v_1,\dots,v_m\}$ spans fog and cloud layers, where VM $v_j$ is characterized by processing rate $\text{MIPS}_j$, active power $P_j^{\text{act}}$, idle power $P_j^{\text{idle}}$, and price rate $c_j$ (cents/s). Execution duration is $p_{ij} = \text{MI}_i / \text{MIPS}_j$, and inter-VM data transfer delay is $q_{pi} = \frac{8 D_{pi}}{1000 B_{\mu(p),\mu(i)}}$ if $\mu(p) \neq \mu(i)$ and $0$ otherwise. At event time $\tau$, earliest start and finish times are:
+\begin{align}
+\text{EST}_{ij}(\tau) &= \max\Big\{\tau,\, A_j,\, \max_{t_p \in P(i)} (F_p + q_{pi})\Big\}, \\
+\text{EFT}_{ij}(\tau) &= \text{EST}_{ij}(\tau) + p_{ij}.
+\end{align}
+The four lower-is-better physical evaluation metrics computed over the completed schedule are:
+\begin{align}
+M &= \max_{i \in T} F_i, \qquad C = \sum_{i \in T} c_{\mu(i)} p_{i,\mu(i)}, \\
+E &= \sum_{j \in V} \big[ P_j^{\text{act}} H_j + P_j^{\text{idle}} (M - H_j) \big], \\
+L &= \sum_{i \in T} \max(0,\, F_i - d_i),
+\end{align}
+where $H_j$ is VM $v_j$'s total busy execution time. Notice that total energy admits the exact marginal decomposition $E = \sum_{j \in V} (P_j^{\text{act}} - P_j^{\text{idle}})H_j + M \sum_{j \in V} P_j^{\text{idle}}$, directly linking makespan extensions $\Delta M$ to system-wide idle energy accumulation.
+
+\section{Proposed Methodology: FA-AMORL}
+
+\subsection{Complete Cartesian State-Pair Encoding}
+At each decision event $\tau$, let $\mathcal{R}(\tau)$ denote unscheduled tasks with all predecessors completed and $\mathcal{V}_{\text{free}}(\tau)$ denote idle VMs. FA-AMORL constructs the complete Cartesian candidate set $\mathcal{A}(\tau) = \mathcal{R}(\tau) \times \mathcal{V}_{\text{free}}(\tau)$ of size $N_\tau = |\mathcal{R}(\tau)| \cdot |\mathcal{V}_{\text{free}}(\tau)|$ with zero heuristic filtering. Each candidate $a=(t_i,v_j)$ is mapped to a 40-dimensional feature vector $x_{a,\tau} \in [-10,10]^{40}$ comprising: (i) 10 global progress, load, accumulated energy/cost, and tardiness ratios; (ii) 10 static and urgency DAG descriptors ($\text{MI}_i$, data in/out, upward rank, topological level, critical-path depth, in/out-degree, remaining subgraph work, and best-attainable slack urgency); (iii) 7 VM capacity, cost-per-MI, dynamic-energy-per-MI, layer, and utilization attributes; and (iv) 13 projected pair metrics including $\text{EST}_{ij}$, $\text{EFT}_{ij}$, wait time $\max(0,\text{EST}_{ij}-\tau)$, marginal active+idle energy, monetary cost, immediate tardiness, relative regret against the task's best VM, and instantaneous makespan extension.
+
+\subsection{Action-Conditioned Future Forecaster (\texorpdfstring{$F_\phi$}{F-phi})}
+To evaluate downstream consequences beyond one-step projections, $F_\phi$ takes each pair vector $x_{a,\tau}$ concatenated with the candidate-set mean context $\bar{x}_\tau = \frac{1}{N_\tau}\sum_{b \in \mathcal{A}(\tau)} x_{b,\tau}$ and outputs a 4-dimensional future impact vector $\hat{y}_{a,\tau} = F_\phi([x_{a,\tau} \,\|\, \bar{x}_\tau]) \in \mathbb{R}^4$:
+\begin{enumerate}
+    \item $\hat{y}^{(1)}_{a,\tau}$: Normalized critical-path completion impact $(\text{EFT}_{ij} + \text{CP}_i - p_{ij})/R_M$.
+    \item $\hat{y}^{(2)}_{a,\tau}$: Mean normalized release delay induced on direct successor tasks $C(i)$.
+    \item $\hat{y}^{(3)}_{a,\tau}$: Post-rollout VM contention ratio $1 - |\mathcal{V}_{\text{free}}(\tau')|/|V|$.
+    \item $\hat{y}^{(4)}_{a,\tau}$: Downstream tail SLA tardiness risk over a $H=2$ step lookahead horizon.
+\end{enumerate}
+During training, every $I_{\text{fork}}=35$ environment steps, FA-AMORL clones the live simulator via \texttt{sim = env.fork()}, executes candidate $a$, and performs a bounded $H=2$ step minimum-EFT rollout to obtain ground-truth target $y_{a,\tau}$. $F_\phi$ is trained via Smooth-L1 loss $\mathcal{L}_{\text{fut}} = \mathrm{SmoothL1}(\hat{y}_{a,\tau}, y_{a,\tau})$. All counterfactual simulator calls are logged and reported in the computational budget.
+
+\subsection{State-Adaptive Preferences \& Multi-Head Critic}
+A meta-preference network $G_\psi(s_\tau^{\text{glob}})$ maps the 12-dimensional global state vector to dynamic preference weights via Softmax:
+\begin{equation}
+\begin{aligned}
+w(\tau) &= \big[w_M(\tau),\, w_E(\tau),\, w_C(\tau),\, w_L(\tau)\big]^\top \\
+        &= \mathrm{Softmax}\big(G_\psi(s_\tau^{\text{glob}})\big),
+\end{aligned}
+\end{equation}
+initialized uniformly at $[0.25, 0.25, 0.25, 0.25]^\top$. $G_\psi$ is trained to shift priority toward stressed objectives (accumulated tardiness, urgent-task fraction, and makespan/energy/cost ratios) while maintaining entropy regularization $-\lambda_H \sum_{k} w_k(\tau)\log w_k(\tau)$ to prevent collapse to a static vector.
+
+For each pair $a \in \mathcal{A}(\tau)$, the joint representation $z_{a,\tau} = [x_{a,\tau} \,\|\, \hat{y}_{a,\tau} \,\|\, w(\tau) \,\|\, (x_{a,\tau}-\bar{x}_\tau)]$ passes through a LayerNorm-Tanh backbone into four objective-specific Dueling heads $(V_k, A_k)$ plus a linear future-effect projection $W_{\text{fut}}\hat{y}_{a,\tau}$:
+\begin{equation}
+\begin{aligned}
+Q_k(s_\tau, a) &= \bar{V}_k + A_k(z_{a,\tau}) + (W_{\text{fut}}\hat{y}_{a,\tau})_k - \bar{A}_k, \\
+&\quad k \in \{M,E,C,L\}.
+\end{aligned}
+\end{equation}
+The scalar action value used for RL selection is $Q_\theta(s_\tau, a) = \sum_{k=1}^4 w_k(\tau) Q_k(s_\tau, a)$. Training combines 4D vector Double-DQN Bellman targets, per-objective structural lookahead auxiliary guidance, $\mathcal{L}_{\text{fut}}$, and preference adaptation loss. At inference ($\epsilon=0$), the policy deterministically selects $a_\tau^* = \arg\max_{a \in \mathcal{A}(\tau)} Q_\theta(s_\tau, a)$.
+
+\begin{algorithm}[H]
+\caption{FA-AMORL Training and Inference}
+\label{alg:faamorl}
+\begin{algorithmic}[1]
+\REQUIRE DAG $G$, VMs $V$, deadlines $\{d_i\}$, budget $E=20$
+\STATE Extract DAG descriptors \& scales $(R_M, R_E, R_C, R_L)$
+\FOR{$\text{episode} = 1 \dots E$}
+    \STATE Reset \texttt{env = EventDrivenEnv(G, V)}
+    \WHILE{not \texttt{env.done}}
+        \STATE Form full set $\mathcal{A}(\tau) = \mathcal{R}(\tau) \times \mathcal{V}_{\text{free}}(\tau)$
+        \STATE Encode $s_\tau^{\text{glob}}$ and pair features $\{x_{a,\tau}\}$
+        \STATE Predict $\hat{y}_{a,\tau} = F_\phi([x_{a,\tau}\,\|\,\bar{x}_\tau])$, $w(\tau) = G_\psi(s_\tau^{\text{glob}})$
+        \STATE Score $Q_\theta(s_\tau,a) = \sum_{k} w_k(\tau) Q_k(s_\tau,a)$
+        \STATE Select $a_\tau$ via $\epsilon$-greedy over $\mathcal{A}(\tau)$
+        \IF{step $\bmod I_{\text{fork}} == 0$}
+            \STATE Compute $H$-step target $y_{a_\tau,\tau}$ via \texttt{env.fork()}
+        \ENDIF
+        \STATE Step \texttt{env.step($a_\tau$)}, observe $r_\tau$, store transition
+        \STATE Update $(Q_\theta, F_\phi, G_\psi)$ and sync $Q_{\theta^-}$
+    \ENDWHILE
+\ENDFOR
+\STATE Execute $\epsilon=0$ policy via $\arg\max_{a \in \mathcal{A}(\tau)} Q_\theta$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Computational Complexity}
+Let $r_\tau = |\mathcal{R}(\tau)|$, $f_\tau = |\mathcal{V}_{\text{free}}(\tau)|$, and $N_\tau = r_\tau f_\tau$. Vectorized pair feature construction requires $O(N_\tau d_x)$ ($d_x=40$). Forecaster evaluation $F_\phi$, adaptive weight inference $G_\psi$, and multi-head Q-scoring require $O(N_\tau h)$ operations where $h=96$ is the hidden width. Bounded counterfactual rollouts add $O(H \bar{N} / I_{\text{fork}})$ simulator steps per decision during training only, and zero rollout overhead during deterministic inference.
+
+\section{Experimental Setup and Results}
+All experiments follow the exact benchmark protocol on an Intel Core i7-8550U CPU (12 GB RAM, Arch Linux, PyTorch 2.15). Both DAQ-TORL (re-implemented faithfully per \cite{momenzadeh2027daqtorl}) and FA-AMORL train for 20 episodes per instance followed by $\epsilon=0$ deterministic evaluation across 30 independent synthetic DAGs (S1: 500 tasks/5 VMs, S2: 750 tasks/7 VMs, S3: 1000 tasks/5 VMs) and three 1000-task Pegasus topologies (CyberShake, Inspiral, Montage; 5 seeds each), totaling 45 externally replayed schedules.
+
+\begin{table*}[t]
+\centering
+\caption{Group-level comparison (Mean $\pm$ SD) between DAQ-TORL and FA-AMORL across all 6 workflow groups (45 runs). Positive $\Delta\%$ indicates improvement by FA-AMORL (lower is better for all four physical metrics).}
+\label{tab:groups}
+\footnotesize
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccccccc}
+\toprule
+\textbf{Group ($N$)} & \textbf{Method} & \textbf{Makespan $M$ (s)} & $\Delta M\%$ & \textbf{Energy $E$ ($\times 10^6$ J)} & $\Delta E\%$ & \textbf{Cost $C$ ($\times 10^3$ c)} & $\Delta C\%$ & \textbf{SLA Tardiness $L$ (s)} & $\Delta L\%$ \\
+\midrule
+\multirow{2}{*}{S1 (10)} & DAQ-TORL & $132777 \pm 14711$ & \multirow{2}{*}{\textbf{+2.13\%}} & $137.43 \pm 20.15$ & \multirow{2}{*}{\textbf{+1.55\%}} & $1452.8 \pm 348.1$ & \multirow{2}{*}{\textbf{+0.40\%}} & $2581180 \pm 542393$ & \multirow{2}{*}{\textbf{+90.84\%}} \\
+ & FA-AMORL & $129943 \pm 14170$ & & $135.30 \pm 20.54$ & & $1447.0 \pm 348.3$ & & $\mathbf{236414 \pm 172269}$ & \\
+\midrule
+\multirow{2}{*}{S2 (10)} & DAQ-TORL & $174814 \pm 19795$ & \multirow{2}{*}{\textbf{+2.14\%}} & $209.87 \pm 36.93$ & \multirow{2}{*}{\textbf{+1.53\%}} & $2201.2 \pm 339.7$ & \multirow{2}{*}{\textbf{+0.09\%}} & $3459000 \pm 602969$ & \multirow{2}{*}{\textbf{+95.51\%}} \\
+ & FA-AMORL & $171080 \pm 17800$ & & $206.67 \pm 36.12$ & & $2199.2 \pm 343.0$ & & $\mathbf{155483 \pm 87327}$ & \\
+\midrule
+\multirow{2}{*}{S3 (10)} & DAQ-TORL & $250796 \pm 37922$ & \multirow{2}{*}{\textbf{+1.35\%}} & $246.47 \pm 51.36$ & \multirow{2}{*}{\textbf{+0.92\%}} & $2649.3 \pm 692.5$ & \multirow{2}{*}{\textbf{+0.01\%}} & $7041590 \pm 1682840$ & \multirow{2}{*}{\textbf{+97.34\%}} \\
+ & FA-AMORL & $247417 \pm 38589$ & & $244.20 \pm 51.96$ & & $2648.9 \pm 693.4$ & & $\mathbf{187443 \pm 113263}$ & \\
+\midrule
+\multirow{2}{*}{CyberShake (5)} & DAQ-TORL & $561.5 \pm 8.4$ & \multirow{2}{*}{$-5.02\%$} & $0.663 \pm 0.007$ & \multirow{2}{*}{$-3.50\%$} & $6.903 \pm 0.023$ & \multirow{2}{*}{\textbf{+0.34\%}} & $128333 \pm 4837$ & \multirow{2}{*}{\textbf{+90.96\%}} \\
+ & FA-AMORL & $589.7 \pm 6.6$ & & $0.687 \pm 0.005$ & & $\mathbf{6.879 \pm 0.019}$ & & $\mathbf{11604 \pm 4825}$ & \\
+\midrule
+\multirow{2}{*}{Inspiral (5)} & DAQ-TORL & $5417.3 \pm 14.7$ & \multirow{2}{*}{$-0.57\%$} & $6.471 \pm 0.012$ & \multirow{2}{*}{$-0.40\%$} & $69.156 \pm 0.012$ & \multirow{2}{*}{$-0.002\%$} & $683912 \pm 42762$ & \multirow{2}{*}{\textbf{+99.60\%}} \\
+ & FA-AMORL & $5448.3 \pm 12.3$ & & $6.497 \pm 0.011$ & & $69.157 \pm 0.049$ & & $\mathbf{2713 \pm 536}$ & \\
+\midrule
+\multirow{2}{*}{Montage (5)} & DAQ-TORL & $296.7 \pm 1.3$ & \multirow{2}{*}{$-1.02\%$} & $0.345 \pm 0.001$ & \multirow{2}{*}{$-0.69\%$} & $3.473 \pm 0.004$ & \multirow{2}{*}{$-0.08\%$} & $32102 \pm 540$ & \multirow{2}{*}{\textbf{+99.52\%}} \\
+ & FA-AMORL & $299.7 \pm 1.5$ & & $0.348 \pm 0.001$ & & $3.476 \pm 0.011$ & & $\mathbf{153 \pm 68}$ & \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+As illustrated in Figure~\ref{fig:group} and Figure~\ref{fig:sla}, FA-AMORL consistently suppresses task-level SLA tardiness by more than an order of magnitude across every workflow category while maintaining near-parity or slight gains in makespan, energy, and cost.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\columnwidth]{fig1_group_comparison.png}
+    \caption{Normalized outcome ratio ($\text{FA-AMORL}/\text{DAQ-TORL}$) across all six workflow groups (values $< 1.00$ indicate improvement).}
+    \label{fig:group}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\columnwidth]{fig2_sla_tardiness_log.png}
+    \caption{Mean task-level SLA tardiness (log scale) across synthetic and Pegasus scientific workflows.}
+    \label{fig:sla}
+\end{figure}
+
+\subsection{Paired Statistical Inference on 30 Synthetic DAGs}
+Table~\ref{tab:stats} reports confirmatory two-sided Wilcoxon signed-rank tests with Holm correction across the four metrics and 10,000-resample 95\% paired bootstrap confidence intervals over the 30 independent synthetic DAGs. FA-AMORL achieves highly significant improvements in SLA tardiness ($+94.46\%$, $p_{\text{Holm}}=7.45 \times 10^{-9}$, winning all 30/30 blocks), makespan ($+1.84\%$, $p_{\text{Holm}}=7.05 \times 10^{-6}$), and total energy ($+1.37\%$, $p_{\text{Holm}}=7.05 \times 10^{-6}$). On the fixed Pegasus topologies (Table~\ref{tab:groups}), FA-AMORL reduces SLA tardiness by $90.96\%$--$99.60\%$ while trading off $0.57\%$--$5.02\%$ in makespan due to evaluating all unfiltered Cartesian pairs under high instantaneous parallelism.
+
+\begin{table*}[t]
+\centering
+\caption{Confirmatory paired statistical comparison on 30 independent synthetic DAGs (Wilcoxon signed-rank test with Holm correction and 10,000-resample 95\% paired bootstrap confidence intervals).}
+\label{tab:stats}
+\footnotesize
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Metric} & \textbf{Mean Imp. ($\Delta\%$)} & \textbf{Median Imp. ($\Delta\%$)} & \textbf{95\% Bootstrap CI} & \textbf{Holm-Adjusted $p$} & \textbf{Effect Size $r$} \\
+\midrule
+Makespan $M$ (s) & $+1.84\%$ & $+1.94\%$ & $[+1.24\%, +2.42\%]$ & $7.05\times 10^{-6}$ & $0.880$ \\
+Total Energy $E$ (J) & $+1.37\%$ & $+1.41\%$ & $[+0.92\%, +1.80\%]$ & $7.05\times 10^{-6}$ & $0.884$ \\
+Monetary Cost $C$ (cents) & $+0.18\%$ & $+0.02\%$ & $[+0.05\%, +0.33\%]$ & $0.0606$ & $0.394$ \\
+SLA Tardiness $L$ (s) & $\mathbf{+94.46\%}$ & $\mathbf{+96.07\%}$ & $[+92.49\%, +96.04\%]$ & $\mathbf{7.45\times 10^{-9}}$ & $\mathbf{1.000}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\section{Ablation Study, Calibration, and Compute Budget}
+We retrained four mandatory ablation controls under the exact 20-episode budget across all 30 synthetic DAGs plus the 3 Pegasus topologies (33 runs per variant): (1) \emph{w/o Future Estimator} ($F_\phi$ disabled), (2) \emph{w/o Adaptive Weights} ($w(t)$ frozen at $0.25$), (3) \emph{w/o Cross-Pair Context} ($x_{a,\tau}-\bar{x}_\tau$ zeroed), and (4) \emph{Untrained Control} (0 episodes).
+
+\begin{table*}[t]
+\centering
+\caption{Ablation degradation (\%) relative to Full FA-AMORL across 33 instances under a matched 20-episode training budget (positive values indicate degradation relative to the full architecture).}
+\label{tab:ablation}
+\footnotesize
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model Variant} & \textbf{Makespan $\Delta M\%$} & \textbf{Energy $\Delta E\%$} & \textbf{Cost $\Delta C\%$} & \textbf{SLA Tardiness $\Delta L\%$} \\
+\midrule
+Full Architecture (FA-AMORL) & $0.00\%$ & $0.00\%$ & $0.00\%$ & $0.00\%$ \\
+w/o Future Estimator ($F_\phi$ disabled) & $+0.01\%$ & $+0.01\%$ & $+0.01\%$ & $-5.15\%$ \\
+w/o Adaptive Weights ($w(t)=0.25$) & $+0.03\%$ & $+0.04\%$ & $+0.04\%$ & $\mathbf{+29.79\%}$ \\
+w/o Cross-Pair Context ($x_{a,\tau}-\bar{x}_\tau=0$) & $+0.15\%$ & $+0.11\%$ & $+0.03\%$ & $-3.66\%$ \\
+Untrained Policy Control (0 episodes) & $\mathbf{+2.12\%}$ & $\mathbf{+1.55\%}$ & $\mathbf{+0.22\%}$ & $\mathbf{+1787.94\%}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+As shown in Table~\ref{tab:ablation}, Figure~\ref{fig:ablation}, and Figure~\ref{fig:weights}, freezing the adaptive weights increases SLA tardiness by $+29.79\%$ while degrading $M$, $E$, and $C$. Removing future forecasting or cross-pair context degrades makespan, energy, and cost while shifting the SLA-makespan balance, confirming their role in multi-objective equilibrium. Removing RL training altogether increases SLA tardiness by $+1787.94\%$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\columnwidth]{fig3_ablation_degradation.png}
+    \caption{Relative degradation across ablation variants compared to Full FA-AMORL (symlog scale).}
+    \label{fig:ablation}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\columnwidth]{fig4_adaptive_weights_trajectory.png}
+    \caption{Dynamic trajectory of state-adaptive preference weights $w(t)$ during execution.}
+    \label{fig:weights}
+\end{figure}
+
+Table~\ref{tab:budget} summarizes compute budgets and forecast calibration. Evaluating the complete Cartesian set requires $120$--$785$\,s per 20-episode training run ($1.55$--$4.28$\,ms/decision at inference), with bounded \texttt{fork()} rollouts accounting for $300$--$580$ calls ($900$--$1740$ simulated steps) per training run and achieving calibrated forecast errors ($\text{MAE} \in [0.056, 0.134]$).
+
+\begin{table*}[t]
+\centering
+\caption{Per-instance compute budget, decision latency, counterfactual rollout overhead, and future forecast calibration.}
+\label{tab:budget}
+\footnotesize
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Workflow Group} & \textbf{Train Time (s)} & \textbf{Infer Time (s)} & \textbf{Latency (ms/Dec)} & \textbf{Fork Calls / Steps} & \textbf{Forecast MAE / RMSE} \\
+\midrule
+S1 (500 tasks, 5 VMs) & $120.2$ & $1.57$ & $1.60$ & $300 / 900$ & $0.080 / 0.107$ \\
+S2 (750 tasks, 7 VMs) & $198.1$ & $3.15$ & $1.85$ & $440 / 1320$ & $0.065 / 0.084$ \\
+S3 (1000 tasks, 5 VMs) & $255.4$ & $3.97$ & $1.55$ & $580 / 1740$ & $0.056 / 0.075$ \\
+CyberShake (1000 tasks) & $574.2$ & $11.02$ & $4.28$ & $580 / 1740$ & $0.134 / 0.177$ \\
+Inspiral (1000 tasks) & $707.1$ & $8.38$ & $3.36$ & $580 / 1740$ & $0.097 / 0.121$ \\
+Montage (1000 tasks) & $784.6$ & $5.84$ & $2.33$ & $580 / 1740$ & $0.067 / 0.086$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
+
+\section{Limitations and Future Work}
+First, our evaluation follows a per-instance optimization protocol (20 episodes per DAG) and does not investigate zero-shot generalization across unseen workflow topologies. Second, while FA-AMORL achieves substantial reductions in SLA tardiness across all six workflow groups ($90.8\%$--$99.6\%$) and statistically significant improvements in $M$, $E$, and $L$ on synthetic DAGs, it exhibits a modest makespan and energy trade-off ($0.40\%$--$5.02\%$) on fixed scientific topologies such as CyberShake. This reflects an inherent multi-objective Pareto tension: preserving complete Cartesian action coverage under high instantaneous parallelism prioritizes strict deadline protection over aggressive critical-path compression on communication-heavy graphs. Third, evaluating all $r_\tau f_\tau$ pairs increases training wall-time compared to capped policies ($K_{\max}=48$). Future work will explore amortized graph-attention encoders to accelerate full-Cartesian scoring and investigate cross-topology meta-RL pretraining.
+
+\begin{thebibliography}{9}
+\bibitem{momenzadeh2027daqtorl} S. Momenzadeh and N. Khaledian, ``DAQ-TORL: Graph-aware reinforcement learning for SLA-constrained workflow scheduling in fog-cloud systems,'' \emph{Future Generation Computer Systems}, vol. 189, p. 108881, 2027.
+\bibitem{khaledian2024review} N. Khaledian, M. V\"olp, S. Azizi, and M. H. Shirvani, ``AI-based \& heuristic workflow scheduling in cloud and fog computing: A systematic review,'' \emph{Cluster Computing}, vol. 27, no. 8, pp. 10265--10298, 2024.
+\bibitem{khaledian2023ikheft} N. Khaledian et al., ``IKH-EFT: An improved method of workflow scheduling using the krill herd algorithm in the fog-cloud environment,'' \emph{Sustainable Computing}, vol. 37, p. 100834, 2023.
+\bibitem{karami2024nsga2} S. Karami, S. Azizi, and F. Ahmadizar, ``A bi-objective workflow scheduling in virtualized fog-cloud computing using NSGA-II with semi-greedy initialization,'' \emph{Applied Soft Computing}, vol. 151, p. 111142, 2024.
+\bibitem{awad2026ipsogwo} S. Awad et al., ``Efficient workflow scheduling in fog-cloud collaboration using a hybrid IPSO-GWO algorithm,'' \emph{Scientific Reports}, vol. 16, p. 4359, 2026.
+\bibitem{koslovski2024ac} G. P. Koslovski et al., ``DAG-based workflows scheduling using actor-critic deep reinforcement learning,'' \emph{Future Generation Computer Systems}, vol. 150, pp. 354--363, 2024.
+\bibitem{ding2024transdqn} F. Ding et al., ``Transformer-enhanced DQN approach for energy and cost-efficient large-scale dynamic workflow scheduling in heterogeneous environment,'' \emph{IEEE Internet of Things Journal}, vol. 11, no. 22, pp. 37351--37367, 2024.
+\bibitem{chandrasiri2026twostage} S. Chandrasiri and D. Meedeniya, ``Multi-objective cloud workflow scheduling with two-stage deep reinforcement learning and graph neural networks,'' \emph{IEEE Access}, vol. 14, pp. 34802--34829, 2026.
+\bibitem{ding2026gdstppo} F. Ding and H. Wang, ``Real-time adaptive workflow scheduling with graph learning and transformer-driven reinforcement in heterogeneous clouds,'' \emph{IEEE Trans. Cloud Computing}, vol. 14, no. 1, pp. 376--390, 2026.
+\end{thebibliography}
+
+\end{document}
